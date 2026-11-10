@@ -68,7 +68,14 @@ check_var() {
         log_error "$var_name 未设置"
         errors=$((errors + 1))
     else
-        log_success "$var_name = $var_value"
+        case "$var_name" in
+            DB_PASSWORD|TOS_ACCESS_KEY|TOS_SECRET_KEY)
+                log_success "$var_name 已设置"
+                ;;
+            *)
+                log_success "$var_name = $var_value"
+                ;;
+        esac
     fi
 }
 

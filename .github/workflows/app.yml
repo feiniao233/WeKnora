@@ -24,6 +24,9 @@ on:
       - "docker/Dockerfile.app"
       - "scripts/docker-entrypoint.sh"
       - "scripts/docker-entrypoint_test.sh"
+      - "scripts/migrate.sh"
+      - "scripts/check-env.sh"
+      - "scripts/test_dev_commands.py"
       - "LICENSE"
       - "THIRD_PARTY_NOTICES.md"
       - "licenses/**"
@@ -56,6 +59,9 @@ on:
       - "docker/Dockerfile.app"
       - "scripts/docker-entrypoint.sh"
       - "scripts/docker-entrypoint_test.sh"
+      - "scripts/migrate.sh"
+      - "scripts/check-env.sh"
+      - "scripts/test_dev_commands.py"
       - "LICENSE"
       - "THIRD_PARTY_NOTICES.md"
       - "licenses/**"
@@ -106,6 +112,8 @@ jobs:
 
       - name: Test Docker entrypoint permissions
         run: bash scripts/docker-entrypoint_test.sh
+      - name: Test developer commands
+        run: python3 scripts/test_dev_commands.py
       - name: Verify third-party notices and source bundle
         run: |
           bash ./scripts/check-license-bundle.sh

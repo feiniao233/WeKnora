@@ -111,6 +111,7 @@ run: build
 # Run tests
 test:
 	bash scripts/docker-entrypoint_test.sh
+	python3 scripts/test_dev_commands.py
 	go test -v ./...
 
 # Generate reviewed metadata + protocol overrides, then verify every model.
@@ -282,17 +283,19 @@ deps:
 # google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn for qdrant milvus proto conflict
 # GO_BUILD_TAGS adds optional build tags, e.g. GO_BUILD_TAGS=anydoc to link the
 # in-process office document parser (run `make anydoc-lib` first).
+# Append warning flags to Go's effective CGO flags so optimization defaults and
+# caller-supplied compiler/linker settings are preserved.
 # When .git is absent (e.g. inside a docker build), fall back to the VERSION
 # file so compose-built images still report the base version.
 build-prod:
 	VERSION=$$(git describe --tags --abbrev=0 2>/dev/null || echo "$${VERSION:-$$(cat VERSION 2>/dev/null || echo unknown)}"); \
 	COMMIT_ID=$${COMMIT_ID:-unknown}; \
-	CGO_ENABLED=1 \
-	CGO_CFLAGS="-Wno-deprecated-declarations" \
-	CGO_LDFLAGS="$$(if [ "$$(uname)" = 'Darwin' ]; then echo '-Wl,-no_warn_duplicate_libraries'; fi)" \
 	BUILD_TIME=$${BUILD_TIME:-unknown}; \
 	GO_VERSION=$${GO_VERSION:-unknown}; \
 	LDFLAGS="-X 'github.com/Tencent/WeKnora/internal/handler.Version=$$VERSION' -X 'github.com/Tencent/WeKnora/internal/handler.Edition=standard' -X 'github.com/Tencent/WeKnora/internal/handler.CommitID=$$COMMIT_ID' -X 'github.com/Tencent/WeKnora/internal/handler.BuildTime=$$BUILD_TIME' -X 'github.com/Tencent/WeKnora/internal/handler.GoVersion=$$GO_VERSION' -X 'google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn'"; \
+	CGO_ENABLED=1 \
+	CGO_CFLAGS="$$(go env CGO_CFLAGS) -Wno-deprecated-declarations" \
+	CGO_LDFLAGS="$$(go env CGO_LDFLAGS)$$(if [ "$$(uname)" = 'Darwin' ]; then echo ' -Wl,-no_warn_duplicate_libraries'; fi)" \
 	go build -tags "$(GO_BUILD_TAGS)" -ldflags="-w -s $$LDFLAGS" -o $(BINARY_NAME) $(MAIN_PATH)
 
 # Build Lite version (single binary, SQLite + in-memory queue)

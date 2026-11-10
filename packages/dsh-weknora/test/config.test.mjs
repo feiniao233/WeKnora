@@ -30,12 +30,21 @@ test('a bad row fails the load and names every violation', () => {
     error => {
       assert.ok(error instanceof ConfigError)
       assert.match(error.message, /baseUrl must be an absolute URL/)
-      assert.match(error.message, /maxResults must be a positive number/)
+      assert.match(error.message, /maxResults must be a positive integer/)
       assert.match(error.message, /resourceUrls must be "handle" or "public"/)
       assert.match(error.message, /toolPrefix must match/)
       return true
     },
   )
+})
+
+test('numeric limits reject fractions instead of truncating them to zero', () => {
+  for (const field of ['maxResults', 'maxChunkChars', 'requestTimeoutMs', 'chatTimeoutMs']) {
+    for (const value of [0.5, 1.5, 0, -1, Infinity, NaN]) {
+      assert.throws(() => resolveConfig({ [field]: value }), ConfigError, `${field}=${value}`)
+    }
+    assert.equal(resolveConfig({ [field]: 1 })[field], 1)
+  }
 })
 
 test('disabling every tool is refused', () => {

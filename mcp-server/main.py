@@ -31,8 +31,8 @@ def setup_environment():
 def check_dependencies():
     """检查依赖是否已安装"""
     try:
-        import mcp
-        import requests
+        import mcp  # noqa: F401 - verify the dependency can actually be imported
+        import requests  # noqa: F401
 
         return True
     except ImportError as e:

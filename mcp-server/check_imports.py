@@ -14,7 +14,7 @@ except ImportError as e:
 
 try:
     # mcp 2.x high-level server API (MCPServer, formerly FastMCP).
-    from mcp.server import MCPServer
+    from mcp.server import MCPServer  # noqa: F401 - verify the installed server API
 
     print("✓ MCPServer 从 mcp.server 导入成功")
 except ImportError as e:

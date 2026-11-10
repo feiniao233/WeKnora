@@ -30,6 +30,8 @@ logger = logging.getLogger(__name__)
 # Configuration - Load from environment variables with defaults
 WEKNORA_BASE_URL = os.getenv("WEKNORA_BASE_URL", "http://localhost:8080/api/v1")
 WEKNORA_API_KEY = os.getenv("WEKNORA_API_KEY", "")
+# Bound metadata/upload calls as well as the separately configured chat stream.
+DEFAULT_REQUEST_TIMEOUT = (10, 30)  # connect and read timeouts, in seconds
 # Chat SSE read timeout in seconds. LLM responses can be slow; default 300s.
 try:
     WEKNORA_CHAT_TIMEOUT = int(os.getenv("WEKNORA_CHAT_TIMEOUT", "300"))
@@ -175,6 +177,7 @@ class WeKnoraClient:
             JSON response as dictionary
         """
         url = f"{self.base_url}{endpoint}"
+        kwargs.setdefault("timeout", DEFAULT_REQUEST_TIMEOUT)
         try:
             # Execute HTTP request with the specified method
             response = self.session.request(method, url, **kwargs)

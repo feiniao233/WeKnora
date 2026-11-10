@@ -68,7 +68,11 @@ class ChatAsyncPreflightTest(unittest.IsolatedAsyncioTestCase):
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
-                self.wfile.write(body)
+                try:
+                    self.wfile.write(body)
+                except (BrokenPipeError, ConnectionResetError):
+                    # A timed-out metadata request has already closed its socket.
+                    pass
 
             def do_POST(self):
                 payload = json.loads(
@@ -267,6 +271,34 @@ class ChatAsyncPreflightTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["answer"], "done")
         self.assertEqual(observed, [True])
         self.assert_metadata_off_loop()
+
+    async def test_stalled_metadata_request_times_out_before_chat(self):
+        self.hold_path = "/api/v1/knowledge-bases"
+        with mock.patch.object(srv, "DEFAULT_REQUEST_TIMEOUT", (1, 0.05), create=True):
+            task = asyncio.create_task(srv.chat("session", "question", ["Docs"]))
+            try:
+                with self.assertRaises(requests.ReadTimeout):
+                    await asyncio.wait_for(asyncio.shield(task), timeout=1)
+            finally:
+                self.release_metadata.set()
+                await asyncio.gather(task, return_exceptions=True)
+        self.assertTrue(self.metadata_started.is_set())
+        self.assertEqual(len(self.http_calls), 1)
+        self.assertEqual(self.http_calls[0][0], "GET")
+
+    async def test_explicit_request_timeout_is_preserved(self):
+        self.hold_path = "/api/v1/knowledge-bases"
+        with mock.patch.object(srv, "DEFAULT_REQUEST_TIMEOUT", (1, 5), create=True):
+            task = asyncio.create_task(asyncio.to_thread(
+                self.client._request, "GET", "/knowledge-bases", timeout=(1, 0.05),
+            ))
+            try:
+                with self.assertRaises(requests.ReadTimeout):
+                    await asyncio.wait_for(asyncio.shield(task), timeout=1)
+            finally:
+                self.release_metadata.set()
+                await asyncio.gather(task, return_exceptions=True)
+        self.assertTrue(self.metadata_started.is_set())
 
 
 if __name__ == "__main__":

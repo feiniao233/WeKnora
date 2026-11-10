@@ -11,6 +11,8 @@ import (
 )
 
 // artifactLibraryResponse is the body of ListArtifactLibrary.
+//
+//lint:ignore U1000 Referenced by the Swagger @Success annotation below.
 type artifactLibraryResponse struct {
 	Success  bool                         `json:"success"`
 	Data     []*types.ArtifactLibraryItem `json:"data"`

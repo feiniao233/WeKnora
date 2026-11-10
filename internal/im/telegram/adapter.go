@@ -232,19 +232,6 @@ func (a *Adapter) SendReply(ctx context.Context, incoming *im.IncomingMessage, r
 	return a.callAPI(ctx, "sendMessage", body)
 }
 
-func (a *Adapter) sendMessage(ctx context.Context, chatID, text, replyToMessageID string) error {
-	body := map[string]interface{}{
-		"chat_id":    chatID,
-		"text":       text,
-		"parse_mode": "Markdown",
-	}
-	if replyToMessageID != "" {
-		body["reply_to_message_id"] = replyToMessageID
-	}
-
-	return a.callAPI(ctx, "sendMessage", body)
-}
-
 func (a *Adapter) editMessage(ctx context.Context, chatID, messageID, text, parseMode string) error {
 	body := map[string]interface{}{
 		"chat_id":    chatID,

@@ -25,22 +25,6 @@ var (
 	defaultBingTimeout     = 10 * time.Second
 )
 
-type bingSafeSearch string
-
-const (
-	bingSafeSearchOff      bingSafeSearch = "Off"
-	bingSafeSearchModerate bingSafeSearch = "Moderate"
-	bingSafeSearchStrict   bingSafeSearch = "Strict"
-)
-
-type bingFreshness string
-
-const (
-	bingFreshnessDay   = "Day"
-	bingFreshnessWeek  = "Week"
-	bingFreshnessMonth = "Month"
-)
-
 // BingProvider implements web search using Bing Search API
 type BingProvider struct {
 	client  *http.Client

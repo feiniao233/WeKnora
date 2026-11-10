@@ -23,8 +23,6 @@ type PluginQueryUnderstand struct {
 	config         *config.Config
 }
 
-var rewriteImageSepPattern = regexp.MustCompile(`(?s)^(.*?)\s*\n?---\n(.*)$`)
-
 type queryUnderstandOutput struct {
 	RewriteQuery     string            `json:"rewrite_query"`
 	Intent           types.QueryIntent `json:"intent"`

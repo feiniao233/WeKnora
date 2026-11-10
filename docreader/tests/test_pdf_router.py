@@ -14,7 +14,6 @@ from docreader.parser.pdf_parser import (
     _encode_rendered_page_images,
     _filter_reading_columns,
     _group_lines,
-    _is_artifact_column,
     _chars_to_layout_markdown,
     _join_line_glyphs,
     _looks_like_numeric_table_columns,

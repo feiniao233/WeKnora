@@ -9,10 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from rca_bootstrap import (  # noqa: E402
-    AGENT_NAME,
     AGENT_TOOLS,
     KB_INDEXING_STRATEGY,
-    KB_NAME,
     OPS_TOOLS,
     RCAConfig,
     RCABootstrapper,

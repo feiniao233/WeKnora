@@ -12,7 +12,6 @@ import (
 type memoryStreamData struct {
 	events      []interfaces.StreamEvent
 	steerEvents []interfaces.StreamEvent // control-plane events, never surfaced on SSE
-	lastUpdated time.Time
 	mu          sync.RWMutex
 }
 
@@ -52,8 +51,7 @@ func (m *MemoryStreamManager) getOrCreateStream(sessionID, messageID string) *me
 
 	if _, exists := m.streams[sessionID][messageID]; !exists {
 		m.streams[sessionID][messageID] = &memoryStreamData{
-			events:      make([]interfaces.StreamEvent, 0),
-			lastUpdated: time.Now(),
+			events: make([]interfaces.StreamEvent, 0),
 		}
 	}
 
@@ -89,7 +87,6 @@ func (m *MemoryStreamManager) AppendEvent(
 
 	// Append event
 	stream.events = append(stream.events, event)
-	stream.lastUpdated = time.Now()
 
 	return nil
 }
@@ -103,7 +100,6 @@ func (m *MemoryStreamManager) ResetEvents(_ context.Context, sessionID, messageI
 	stream.mu.Lock()
 	defer stream.mu.Unlock()
 	stream.events = make([]interfaces.StreamEvent, 0)
-	stream.lastUpdated = time.Now()
 	return nil
 }
 
@@ -164,7 +160,6 @@ func (m *MemoryStreamManager) AppendSteerEvents(
 		}
 		stream.steerEvents = append(stream.steerEvents, events[i])
 	}
-	stream.lastUpdated = time.Now()
 	return nil
 }
 
@@ -220,7 +215,6 @@ func (m *MemoryStreamManager) UpdateSteerEventData(
 			merged[k] = v
 		}
 		stream.steerEvents[i].Data = merged
-		stream.lastUpdated = time.Now()
 		return true, nil
 	}
 	return false, nil
@@ -248,7 +242,6 @@ func (m *MemoryStreamManager) DeleteSteerEvent(
 			}
 		}
 		stream.steerEvents = append(stream.steerEvents[:i], stream.steerEvents[i+1:]...)
-		stream.lastUpdated = time.Now()
 		return true, nil
 	}
 	return false, nil

@@ -457,7 +457,7 @@ func (s *knowledgeService) executeFAQDryRunValidation(ctx context.Context,
 	entries := payload.Entries
 
 	// 用于记录已通过基本验证和重复检查的条目索引，后续进行安全检查
-	validEntryIndices := make([]int, 0, len(entries))
+	var validEntryIndices []int
 
 	// 根据模式选择不同的验证逻辑
 	if payload.Mode == types.FAQBatchModeAppend {
@@ -1782,16 +1782,6 @@ func (s *knowledgeService) setRunningFAQImportInfo(ctx context.Context, kbID str
 		return fmt.Errorf("failed to marshal running info: %w", err)
 	}
 	return s.redisClient.Set(ctx, key, data, faqImportProgressTTL).Err()
-}
-
-// clearRunningFAQImportTaskID clears the running task ID for a KB
-func (s *knowledgeService) clearRunningFAQImportTaskID(ctx context.Context, kbID string) error {
-	if s.redisClient == nil {
-		s.memFAQRunningImport.Delete(kbID)
-		return nil
-	}
-	key := getFAQImportRunningKey(kbID)
-	return s.redisClient.Del(ctx, key).Err()
 }
 
 func (s *knowledgeService) clearRunningFAQImportInfoIfMatches(ctx context.Context, kbID, taskID, instanceID string, enqueuedAt int64) error {

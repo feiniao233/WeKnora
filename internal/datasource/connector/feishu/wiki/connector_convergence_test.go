@@ -99,7 +99,6 @@ func newStatefulFeishu(nodes []core.WikiNode) (*httptest.Server, *core.Config, *
 type convergenceHandler struct {
 	ingested        []string // ExternalIDs of successfully ingested content items
 	failed          []string // ExternalIDs surfaced as failures (Metadata["error"])
-	exportedTokens  map[string]int
 	checkpoints     []core.FeishuCursor
 	calls           int
 	cancelAfterCall int // >0: cancel ctx and abort on the Nth Emit call

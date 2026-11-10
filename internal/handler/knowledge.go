@@ -654,14 +654,15 @@ func (h *KnowledgeHandler) GetKnowledge(c *gin.Context) {
 	}
 
 	// Resolve knowledge and validate KB access (at least viewer)
-	knowledge, effCtx, err := h.resolveKnowledgeAndValidateKBAccess(c, id, types.OrgRoleViewer)
+	_, effCtx, err := h.resolveKnowledgeAndValidateKBAccess(c, id, types.OrgRoleViewer)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
 	// Re-fetch with tenant-scoped service so tags and other joined fields are populated.
-	if knowledge, err = h.kgService.GetKnowledgeByID(effCtx, id); err != nil {
+	knowledge, err := h.kgService.GetKnowledgeByID(effCtx, id)
+	if err != nil {
 		logger.ErrorWithFields(ctx, err, nil)
 		c.Error(errors.NewNotFoundError("Knowledge not found"))
 		return
@@ -1549,8 +1550,6 @@ func (h *KnowledgeHandler) GetGalleryConfig(c *gin.Context) {
 // @x-agent-hint "Top-level document folders, up to 200. meta.root_document_count is documents with no folder and meta.total_document_count is every document. Sub-folders are not listed; filter knowledge.list by folder_path to look inside one."
 // @Router       /knowledge-bases/{id}/knowledge/folders [get]
 func (h *KnowledgeHandler) ListKnowledgeFolders(c *gin.Context) {
-	ctx := c.Request.Context()
-
 	// Read access mirrors ListKnowledge so the sidebar tree is available to
 	// every viewer of a shared knowledge base.
 	_, kbID, effectiveTenantID, _, err := h.validateKnowledgeBaseAccess(c)
@@ -1558,7 +1557,7 @@ func (h *KnowledgeHandler) ListKnowledgeFolders(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	ctx = types.WithExecutionTenant(c.Request.Context(), effectiveTenantID)
+	ctx := types.WithExecutionTenant(c.Request.Context(), effectiveTenantID)
 
 	tree, err := h.kgService.ListKnowledgeFolderTree(ctx, kbID)
 	if err != nil {
@@ -1601,8 +1600,6 @@ type MoveKnowledgeToFolderRequest struct {
 // @x-agent-hint "Files documents of one knowledge base under a folder path such as docs/spec, created on demand; an empty path moves them back to the top level. Nothing is reparsed."
 // @Router       /knowledge/folder [post]
 func (h *KnowledgeHandler) MoveKnowledgeToFolder(c *gin.Context) {
-	ctx := c.Request.Context()
-
 	var req MoveKnowledgeToFolderRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.Error(errors.NewBadRequestError("Invalid request parameters: " + err.Error()))
@@ -1625,7 +1622,7 @@ func (h *KnowledgeHandler) MoveKnowledgeToFolder(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	ctx = types.WithExecutionTenant(c.Request.Context(), effectiveTenantID)
+	ctx := types.WithExecutionTenant(c.Request.Context(), effectiveTenantID)
 
 	// Guard against cross-KB moves: the service layer scopes by tenant, so the
 	// handler must confirm every entry belongs to the requested knowledge base.
@@ -1680,8 +1677,6 @@ type RenameKnowledgeFolderRequest struct {
 // @x-agent-hint "Moves a document folder and everything under it to a new path; an existing path is merged into."
 // @Router       /knowledge-bases/{id}/knowledge/folders [put]
 func (h *KnowledgeHandler) RenameKnowledgeFolder(c *gin.Context) {
-	ctx := c.Request.Context()
-
 	var req RenameKnowledgeFolderRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.Error(errors.NewBadRequestError("Invalid request parameters: " + err.Error()))
@@ -1701,7 +1696,7 @@ func (h *KnowledgeHandler) RenameKnowledgeFolder(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	ctx = types.WithExecutionTenant(c.Request.Context(), effectiveTenantID)
+	ctx := types.WithExecutionTenant(c.Request.Context(), effectiveTenantID)
 
 	affected, err := h.kgService.RenameKnowledgeFolder(ctx, kbID, req.From, req.To)
 	if err != nil {
@@ -1879,8 +1874,6 @@ type BatchDeleteKnowledgeRequest struct {
 // @x-agent-hint "Removes up to 20 documents of one knowledge base with their chunks, embeddings and graph data. Cannot be undone; the confirmation lists every document."
 // @Router       /knowledge/batch-delete [post]
 func (h *KnowledgeHandler) BatchDeleteKnowledge(c *gin.Context) {
-	ctx := c.Request.Context()
-
 	var req BatchDeleteKnowledgeRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.Error(errors.NewBadRequestError("Invalid request parameters: " + err.Error()))
@@ -1912,7 +1905,7 @@ func (h *KnowledgeHandler) BatchDeleteKnowledge(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	ctx = types.WithExecutionTenant(c.Request.Context(), effectiveTenantID)
+	ctx := types.WithExecutionTenant(c.Request.Context(), effectiveTenantID)
 
 	// Single batch fetch to validate that every id exists and belongs to the
 	// requested KB before admitting a task with that exact KB scope.

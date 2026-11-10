@@ -102,8 +102,10 @@ func TestRegistry_GetAllRetrieveEngineServices(t *testing.T) {
 
 	t.Run("returns copy - modifying result does not affect registry", func(t *testing.T) {
 		all := reg.GetAllRetrieveEngineServices()
-		all = append(all, newMock(types.QdrantRetrieverEngineType))
-		assert.Len(t, reg.GetAllRetrieveEngineServices(), 2)
+		all[0] = nil
+		stored := reg.GetAllRetrieveEngineServices()
+		assert.Len(t, stored, 2)
+		assert.NotContains(t, stored, nil)
 	})
 }
 

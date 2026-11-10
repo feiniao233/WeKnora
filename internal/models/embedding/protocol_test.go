@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -105,6 +106,29 @@ func TestPoolBatchesAndPreservesOrder(t *testing.T) {
 	assert.Len(t, sizes, 3)
 	for _, size := range sizes {
 		assert.LessOrEqual(t, size, 2, "request size violates BATCH_EMBED_SIZE=2")
+	}
+}
+
+// Invalid batch configuration must return an actionable error without panicking
+// or calling the provider. Positive batch sizes and ordering are covered above.
+func TestPoolRejectsInvalidBatchSize(t *testing.T) {
+	for _, size := range []string{"0", "-1", "not-a-number"} {
+		t.Run(size, func(t *testing.T) {
+			t.Setenv("BATCH_EMBED_SIZE", size)
+			var calls atomic.Int32
+			embedder := newPooledEmbedder(t, func(w http.ResponseWriter, _ *http.Request) {
+				calls.Add(1)
+				_, _ = fmt.Fprint(w, `{"data":[{"index":0,"embedding":[1]}]}`)
+			})
+			var got [][]float32
+			var err error
+			require.NotPanics(t, func() {
+				got, err = embedder.BatchEmbedWithPool(t.Context(), embedder, []string{"document"})
+			})
+			require.ErrorContains(t, err, "BATCH_EMBED_SIZE")
+			assert.Nil(t, got)
+			assert.Zero(t, calls.Load())
+		})
 	}
 }
 

@@ -509,30 +509,6 @@ func (m *cubeMockServer) handleFileWrite(w http.ResponseWriter, r *http.Request,
 	writeJSON(w, http.StatusOK, map[string]any{})
 }
 
-// extractFilePathFromBody strips connect framing from the body and parses
-// the JSON content to extract the file path. The Cube SDK uses connect+json
-// for filesystem RPC, so the body is: [1 byte flags][4 bytes big-endian len][JSON].
-// The JSON contains a "path" field.
-func extractFilePathFromBody(body []byte) string {
-	// Strip connect frame envelope: 1 byte flags + 4 bytes big-endian length.
-	if len(body) < 5 {
-		return "/workspace/unknown"
-	}
-	msgLen := binary.BigEndian.Uint32(body[1:5])
-	if int(msgLen)+5 > len(body) {
-		return "/workspace/unknown"
-	}
-	jsonBytes := body[5 : 5+int(msgLen)]
-
-	var req struct {
-		Path string `json:"path"`
-	}
-	if json.Unmarshal(jsonBytes, &req) == nil && strings.HasPrefix(req.Path, "/") {
-		return req.Path
-	}
-	return "/workspace/unknown"
-}
-
 func (m *cubeMockServer) handleFileRead(w http.ResponseWriter, _ *http.Request, sandboxID string) {
 	m.mu.Lock()
 	files := m.files[sandboxID]

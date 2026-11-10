@@ -601,7 +601,7 @@ func NormalizeQuestion(q string) string {
 	q = strings.ToLower(q)
 
 	// 3. 去除首尾标点符号
-	q = strings.Trim(q, `？。，；、：""！?.,;!:'""`)
+	q = strings.Trim(q, `？。，；、："！?.,;!:'`)
 
 	// 4. 繁体转简体
 	q = toSimplified(q)

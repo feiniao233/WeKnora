@@ -1,6 +1,5 @@
 import base64
 import logging
-import os
 
 from docreader.models.document import Document
 from docreader.parser.base_parser import BaseParser
@@ -19,7 +18,6 @@ class ImageParser(BaseParser):
     def parse_into_text(self, content: bytes) -> Document:
         logger.info("Parsing image file=%s, size=%d bytes", self.file_name, len(content))
 
-        ext = os.path.splitext(self.file_name)[1].lower() or ".png"
         ref_path = f"images/{self.file_name}"
 
         text = f"![{self.file_name}]({ref_path})"

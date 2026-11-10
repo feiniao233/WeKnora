@@ -35,7 +35,10 @@ func (e *batchEmbedder) BatchEmbedWithPool(ctx context.Context, model Embedder, 
 	}
 	batchSize, err := strconv.Atoi(batchSizeStr)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("invalid BATCH_EMBED_SIZE %q: %w", batchSizeStr, err)
+	}
+	if batchSize <= 0 {
+		return nil, fmt.Errorf("BATCH_EMBED_SIZE must be greater than 0, got %d", batchSize)
 	}
 	textEmbeddings := utils.MapSlice(texts, func(text string) *textEmbedding {
 		return &textEmbedding{text: text}

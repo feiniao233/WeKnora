@@ -523,29 +523,16 @@ func extractFileNameFromURL(rawURL string) string {
 // extractFileNameFromContentDisposition extracts filename from Content-Disposition header
 func extractFileNameFromContentDisposition(header string) string {
 	// e.g. attachment; filename="document.pdf" or filename*=UTF-8''document.pdf
-	for _, part := range strings.Split(header, ";") {
+	for part := range strings.SplitSeq(header, ";") {
 		part = strings.TrimSpace(part)
 		if strings.HasPrefix(strings.ToLower(part), "filename=") {
-			name := strings.TrimPrefix(part, "filename=")
-			name = strings.TrimPrefix(part[len("filename="):], "")
-			name = strings.Trim(name, `"'`)
+			name := strings.Trim(part[len("filename="):], `"'`)
 			if name != "" {
 				return name
 			}
 		}
 	}
 	return ""
-}
-
-// createKnowledgeFromFileURL is the internal implementation for file URL knowledge creation.
-// The replacement-aware variant shares the pipeline for datasource updates.
-func (s *knowledgeService) createKnowledgeFromFileURL(
-	ctx context.Context, kbID, fileURL, fileName, fileType string,
-	enableMultimodel *bool, title string, tagIDs []string, channel string,
-	processOverrides *types.KnowledgeProcessOverrides,
-) (*types.Knowledge, error) {
-	return s.createKnowledgeFromFileURLWithReplacement(ctx, kbID, fileURL, fileName, fileType,
-		enableMultimodel, title, tagIDs, channel, processOverrides, nil)
 }
 
 func (s *knowledgeService) createKnowledgeFromFileURLWithReplacement(

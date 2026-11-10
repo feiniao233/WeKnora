@@ -13,7 +13,6 @@ multiple stages: table formatting -> image processing.
 
 import base64
 import logging
-import os
 import re
 import uuid
 from typing import Dict, List, Match, Optional, Tuple

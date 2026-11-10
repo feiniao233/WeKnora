@@ -201,7 +201,7 @@ func (s *agentShareService) isAgentWebSearchReady(
 
 // ShareAgent shares an agent to an organization. Permission is forced to
 // OrgRoleViewer (cross-tenant agent edit is not part of v1).
-func (s *agentShareService) ShareAgent(ctx context.Context, agentID string, orgID string, userID string, tenantID uint64, permission types.OrgMemberRole) (*types.AgentShare, error) {
+func (s *agentShareService) ShareAgent(ctx context.Context, agentID string, orgID string, userID string, tenantID uint64, _ types.OrgMemberRole) (*types.AgentShare, error) {
 	logger.Infof(ctx, "Sharing agent %s to organization %s", agentID, orgID)
 
 	agent, err := s.agentRepo.GetAgentByID(ctx, agentID, tenantID)
@@ -246,15 +246,13 @@ func (s *agentShareService) ShareAgent(ctx context.Context, agentID string, orgI
 	}
 
 	// 智能体共享仅支持只读
-	permission = types.OrgRoleViewer
-
 	share := &types.AgentShare{
 		ID:             uuid.New().String(),
 		AgentID:        agentID,
 		OrganizationID: orgID,
 		SharedByUserID: userID,
 		SourceTenantID: tenantID,
-		Permission:     permission,
+		Permission:     types.OrgRoleViewer,
 		CreatedAt:      time.Now(),
 		UpdatedAt:      time.Now(),
 	}

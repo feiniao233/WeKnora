@@ -330,7 +330,7 @@ if __name__ == "__main__":
     parser = WebParser(title="")
     doc = parser.parse_into_text(url.encode())
 
-    print(f"--- metadata ---")
+    print("--- metadata ---")
     for k, v in doc.metadata.items():
         print(f"  {k}: {v}")
 

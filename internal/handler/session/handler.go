@@ -83,6 +83,8 @@ type Handler struct {
 	stopCollaboration func(context.Context, string, string) error
 	delegatedPrompt   func(context.Context, *types.AgentPrompt) bool
 	background        *service.BackgroundWork
+	// hostModes switches the Lite host approval mode. Nil outside Lite.
+	hostModes HostApprovalModes
 }
 
 // NewHandler creates a new instance of Handler with all necessary dependencies
@@ -122,6 +124,7 @@ func NewHandler(
 	tenantSkills *service.TenantSkillService,
 	approvedProjectDirs HostProjectDirsLoader,
 	backgroundWork *service.BackgroundWork,
+	hostModes HostApprovalModes,
 ) *Handler {
 	h := &Handler{
 		mcpService:            mcpService,
@@ -155,6 +158,7 @@ func NewHandler(
 		redis:                 rdb,
 		approvedProjectDirs:   approvedProjectDirs,
 		background:            backgroundWork,
+		hostModes:             hostModes,
 		attachmentProcessor: NewAttachmentProcessor(
 			fileService,
 			documentReader,

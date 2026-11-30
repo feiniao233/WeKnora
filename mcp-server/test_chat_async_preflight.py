@@ -274,7 +274,7 @@ class ChatAsyncPreflightTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_stalled_metadata_request_times_out_before_chat(self):
         self.hold_path = "/api/v1/knowledge-bases"
-        with mock.patch.object(srv, "DEFAULT_REQUEST_TIMEOUT", (1, 0.05), create=True):
+        with mock.patch.object(srv, "WEKNORA_API_TIMEOUT", 0.05):
             task = asyncio.create_task(srv.chat("session", "question", ["Docs"]))
             try:
                 with self.assertRaises(requests.ReadTimeout):

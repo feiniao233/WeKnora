@@ -235,6 +235,9 @@ func RunMigrationsWithOptions(dsn string, opts MigrationOptions) error {
 		return captureMigrationFailure(m, fmt.Errorf("failed to get migration version: %w", err))
 	}
 
+	if err := runRCAMigrations(dsn, opts); err != nil {
+		return captureMigrationFailure(m, fmt.Errorf("failed to run RCA migrations: %w", err))
+	}
 	setMigrationState(version, dirty, "", true)
 
 	if oldVersion != version {

@@ -47,6 +47,7 @@ var versionedSQLiteTables = []string{
 	"notifications",
 	"session_sandbox_assignments",
 	"sandbox_user_machines",
+	"credential_vault_items",
 }
 
 // versionedSQLiteColumns maps each existing table to the columns that the
@@ -88,7 +89,7 @@ var versionedSQLiteColumns = map[string][]string{
 	}, // 000028
 }
 
-const expectedSQLiteMigrationVersion = 52
+const expectedSQLiteMigrationVersion = 53
 
 func TestSQLiteMigrationsCreateVersionedSchema(t *testing.T) {
 	repoRoot := sqliteRepoRoot(t)
@@ -100,6 +101,9 @@ func TestSQLiteMigrationsCreateVersionedSchema(t *testing.T) {
 	db := openSQLiteDB(t, dbPath)
 	version, dirty := sqliteMigrationState(t, db)
 	require.Equal(t, expectedSQLiteMigrationVersion, version)
+	require.False(t, dirty)
+	require.NoError(t, db.QueryRow("SELECT version, dirty FROM rca_schema_migrations").Scan(&version, &dirty))
+	require.Equal(t, 1, version)
 	require.False(t, dirty)
 
 	for _, table := range versionedSQLiteTables {
